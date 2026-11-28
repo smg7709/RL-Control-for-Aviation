@@ -11,7 +11,6 @@ def make_env():
 
 # initialize training seeds
 # train_seeds = [10, 11, 12, 13, 14]
-train_seeds = 10
 
 # training loop
 # for seed in train_seeds:
@@ -27,14 +26,15 @@ train_seeds = 10
 #   model.save(f"sac_flight_model_{seed}") # save the trained model
 #   env.save(f"sac_vecnormalize.pkl_{seed}") # save the VecNormalize statistics for future use
 
+# SINGLE SEED TRAINING LOOP FOR TESTING -----------------------------------------------------------------------
 env = DummyVecEnv([make_env])
 env = VecNormalize(env, norm_obs=True, norm_reward=False) # normalize observations to improve training stability
 
-logger = configure(f"./logs/sac_{train_seeds}", ["stdout", "csv"]) # set up logger to log to stdout and csv file
-model = SAC("MlpPolicy", env, gamma=0.999, learning_rate=3e-4, ent_coef=0.05, seed=train_seeds, verbose=0) # initialize SAC model
+logger = configure(f"./logs/sac_{10}", ["stdout", "csv"]) # set up logger to log to stdout and csv file
+model = SAC("MlpPolicy", env, gamma=0.995, learning_rate=3e-4, ent_coef=0.05, seed=10, verbose=0) # initialize SAC model
 model.set_logger(logger) # set the logger for the model
-print(f"Training SAC model with seed {train_seeds}...") # print the current seed being trained
+print(f"Training SAC model with seed {10}...") # print the current seed being trained
 model.learn(total_timesteps=500000) # train the model for 400k timesteps
 
-model.save(f"sac_flight_model_{train_seeds}") # save the trained model
-env.save(f"sac_vecnormalize.pkl_{train_seeds}") # save the VecNormalize statistics for future use
+model.save(f"sac_flight_model_{10}") # save the trained model
+env.save(f"sac_vecnormalize.pkl_{10}") # save the VecNormalize statistics for future use

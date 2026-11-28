@@ -120,10 +120,10 @@ class FlightEnv(gym.Env):
         self.state[1] = float(np.clip(self.state[1] + self.np_random.uniform(-0.5, 0.5), 0, 30)) # nudge wind speed [knots]
         self.state[7] -= self.state[2] * self.dt # update remaining distance [nautical miles]
 
-        # update target cruise speed and altitude every 25 steps (250s) to mimic ATC commands
-        if self.step_count % 25 == 0:
-            self.state[3] = float(np.clip(self.state[3] + self.np_random.uniform(-5, 5), 400, 500)) # target cruise speed [knots]
-            self.state[5] = float(np.clip(self.state[5] + self.np_random.uniform(-200, 200), 33000, 39000)) # target altitude [knots]
+        # update target cruise speed and altitude every 10 steps (100s) to mimic ATC commands
+        if self.step_count % 10 == 0:
+            self.state[3] = float(np.clip(self.state[3] + self.np_random.uniform(-2, 2), self.min_speed, self.max_speed)) # target cruise speed [knots]
+            self.state[5] = float(np.clip(self.state[5] + self.np_random.uniform(-25, 25), self.min_altitude, self.max_altitude)) # target altitude [ft]
 
 
         # REWARD EQUATION ----------------------------------------------------------------------------------------------------
@@ -154,7 +154,7 @@ class FlightEnv(gym.Env):
             terminated = True # end episode
 
         # total reward is the negative sum of 6 weighted components plus fuel and distance constants
-        reward = -(s_d + a_d + p_d + 1.2*f_c + 0.75*s_e + 0.75*a_e) + d_z + f_z
+        reward = -(1.2*s_d + 1.2*a_d + 0.5*p_d + 1.2*f_c + 0.75*s_e + 0.75*a_e) + d_z + f_z
 
         return self._obs(), reward, terminated, False, {"cost": reward}
 
