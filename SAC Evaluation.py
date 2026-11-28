@@ -5,6 +5,7 @@ from stable_baselines3 import SAC
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from gymnasium.wrappers import TimeLimit
 from Environment import FlightEnv
+from matplotlib.ticker import FuncFormatter
 
 def make_env():
     return TimeLimit(FlightEnv(), max_episode_steps=1000)
@@ -98,6 +99,7 @@ def plot_metrics(seeds):
   # set axis labels and figure titles
   for a in axs:
     a.set_xlabel("Total Timesteps")
+    a.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{int(x/1000)}k"))
     a.legend()
   
   axs[0].set_title("Actor Loss")
@@ -186,6 +188,9 @@ def evaluate_sac(train_seeds, eval_seeds):
             # initialize reward, termination condition, and tracking lists
             total_reward = 0.0
             fuel_burned = []
+            speed_errs = []
+            alt_errs = []
+            pitch_errs = []
             done = False
 
             while not done:
@@ -196,14 +201,16 @@ def evaluate_sac(train_seeds, eval_seeds):
                 done = bool(dones[0]) # redefine termination condition
 
                 s = eval_env.envs[0].unwrapped.state # get states
-                speed_err = float(s[3]-s[2])  # speed error
-                alt_err = float(s[5]-s[4]) # altitude error
-                pitch_err = float(3-s[9]) # pitch error
+                speed_err = abs(float(s[3]-s[2]))  # speed error
+                alt_err = abs(float(s[5]-s[4])) # altitude error
+                pitch_err = abs(float(3-s[9])) # pitch error
                 fuel_step = abs(s[8]*0.5*1/360) # fuel burned per step
-                fuel_burned.append(fuel_step) # append fuel burned
 
-            # summarize fuel burned into an average per step
-            fuel_burned_per_step = float(np.mean(fuel_burned))
+                # append tracking terms
+                speed_errs.append(speed_err)
+                alt_errs.append(alt_err)
+                pitch_errs.append(pitch_err)
+                fuel_burned.append(fuel_step) # append fuel burned
 
             # append training and evaluation information
             records.append({
@@ -211,10 +218,10 @@ def evaluate_sac(train_seeds, eval_seeds):
                 "train_seed": train_seed,
                 "eval_seed": es,
                 "return": total_reward,
-                "altitude error": alt_err,
-                "speed error": speed_err,
-                "pitch error": pitch_err,
-                "fuel_burned_per_step": fuel_burned_per_step
+                "altitude error": float(np.mean(alt_errs)),
+                "speed error": float(np.mean(speed_errs)),
+                "pitch error": float(np.mean(pitch_errs)),
+                "fuel_burned_per_step": float(np.mean(fuel_burned))
             })
 
         eval_env.close()

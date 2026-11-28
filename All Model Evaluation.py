@@ -134,6 +134,7 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
                  ("altitude_error", "Altitude Error [ft]"),
                  ("pitch_error", "Pitch Error [deg]"),],
         title="Speed, Altitude, and Pitch Errors Across Evaluation Seeds",
+        ylabel=["Error [knots]", "Error [ft]", "Error [deg]"],
         save_path="tracking_errors_by_eval_seed.png",
     )
 

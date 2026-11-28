@@ -27,3 +27,7 @@ Added ATC violation terms to the reward
 
 V5:
 Removed violation terms
+
+V6:
+Removed normalized rewards from SAC
+Changed SAC parameters (timesteps = 500000, ent_coef = 0.05)
