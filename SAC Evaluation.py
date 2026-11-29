@@ -82,8 +82,6 @@ def plot_trajectories(seed, eval_seeds):
 
     eval_env.close() # close the evaluation environment
 
-
-
 # define function for plotting SAC model metrics (actor loss, critic loss)
 def plot_metrics(seeds):
 
@@ -166,7 +164,6 @@ def plot_fuel(train_seed, eval_seeds):
     plt.savefig(f"sac_all_fuel_consumed{train_seed}.png")
     plt.close()
 
-
 # SAC evaluation function ---------------------------------------------------------------------
 
 def evaluate_sac(train_seeds, eval_seeds):
@@ -241,34 +238,10 @@ def evaluate_sac(train_seeds, eval_seeds):
     return df
 
 
-# if __name__ == "__main__":
-#     #evaluate_sac(train_seeds, eval_seeds)
-#     #plot_metrics(train_seeds)
+if __name__ == "__main__":
+    evaluate_sac(train_seeds, eval_seeds)
+    plot_metrics(train_seeds)
 
-#     for sd in train_seeds:
-#        plot_trajectories(seed=10, eval_seeds=eval_seeds)
-#        #plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
-
-# initialize subplots for metrics
-fig, axs = plt.subplots(1, 2, figsize=(10, 5))
-
-# plot metrics for each seed
-log_data = pd.read_csv(f'./logs/sac_{10}/progress.csv') # read the log data
-axs[0].plot(log_data["time/total_timesteps"], log_data["train/actor_loss"], label=f"Seed {10}") # plot actor loss
-axs[1].plot(log_data["time/total_timesteps"], log_data["train/critic_loss"], label=f"Seed {10}") # plot actor loss
-
-# set axis labels and figure titles
-for a in axs:
-    a.set_xlabel("Total Timesteps")
-    a.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{int(x/1000)}k"))
-    a.legend()
-
-axs[0].set_title("Actor Loss")
-axs[1].set_title("Critic Loss")
-axs[0].set_yscale("log") # log scale to better see value loss
-axs[1].set_yscale("log") # log scale to better see value loss
-
-plt.suptitle(f'SAC Metrics (All Seeds)', fontsize=16)
-plt.tight_layout()
-plt.savefig(f'sac_metrics_all_seeds.png') # save the figure
-plt.close()
+    for sd in train_seeds:
+       plot_trajectories(seed=sd, eval_seeds=eval_seeds)
+       plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
