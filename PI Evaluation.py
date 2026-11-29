@@ -163,18 +163,19 @@ def evaluate_pi(eval_seeds):
     out_csv = "pi_eval_results.csv"
     df.to_csv(out_csv, index=False)
 
-    summary = df.groupby("eval_seed", as_index=False).agg(
-        mean_reward=("return", "mean"),
-        std_reward=("return", "std"),
-        mean_fuel=("fuel_burned_per_step", "mean"),
-    )
-    print(f"Saved {len(df)} PI evaluation rows to {out_csv}")
-    print(summary.to_string(index=False))
-
-    print(
-            f"\nOverall PI Return:     {df['return'].mean():.2f} +/- {df['return'].std():.2f}\n"
-            f"Overall Fuel Used:     {df['fuel_burned_per_step'].mean():.2f} +/- {df['fuel_burned_per_step'].std():.2f} lbs\n"
-        )
+    # save summary across all training and eval seeds
+    sum_metrics = ["return", "fuel_burned_per_step", "speed error", "altitude error", "pitch error"]
+    rows = []
+    for m in sum_metrics:
+        rows.append({
+            "metric": m,
+            "mean": float(df[m].mean()),
+            "std": float(df[m].std()),
+            "formatted": f"{df[m].mean():.2f} +/- {df[m].std():.2f}",
+        })
+    overall_sum = pd.DataFrame(rows)
+    overall_sum.to_csv("pi_overall_summary.csv", index=False)
+    
     return df
 
 if __name__ == "__main__":

@@ -224,22 +224,31 @@ def evaluate_sac(train_seeds, eval_seeds):
     df = pd.DataFrame(records)
     df.to_csv("sac_eval_results.csv", index=False)
 
-    # summary per training seed (across all 20 eval seeds)
-    print("\n--- Per-Training-Seed Summary (20 Eval Seeds Each) ---")
-    print(df.groupby("eval_seed")[["return", "fuel_burned_per_step"]].agg(["mean", "std"]))
+    # save summary per training seed (across all 20 eval seeds)
+    sum_metrics = ["return", "fuel_burned_per_step", "speed error", "altitude error", "pitch error"]
+    eval_seed_sum = df.groupby("eval_seed")[sum_metrics].agg(["mean", "std"])
+    eval_seed_sum.columns = [f"{col}_{stat}" for col, stat in eval_seed_sum.columns]
+    eval_seed_sum = eval_seed_sum.reset_index()
+    eval_seed_sum.to_csv("sac_eval_seed_summary.csv", index=False)
 
-    # overall summary across all 5 train seeds x 20 eval seeds = 100 runs
-    print(
-        f"\nOverall SAC Return:     {df['return'].mean():.2f} +/- {df['return'].std():.2f}\n"
-        f"Overall Fuel Used:     {df['fuel_burned_per_step'].mean():.2f} +/- {df['fuel_burned_per_step'].std():.2f} lbs\n"
-    )
+    # save summary across all training and eval seeds
+    rows = []
+    for m in sum_metrics:
+       rows.append({
+          "metric": m,
+          "mean": float(df[m].mean()),
+          "std": float(df[m].std()),
+          "formatted": f"{df[m].mean():.2f} +/- {df[m].std():.2f}",
+       })
+    overall_sum = pd.DataFrame(rows)
+    overall_sum.to_csv("sac_overall_summary.csv", index=False)
+
     return df
 
-
 if __name__ == "__main__":
-    #evaluate_sac(train_seeds, eval_seeds)
+    evaluate_sac(train_seeds, eval_seeds)
     plot_metrics(train_seeds)
 
-    # for sd in train_seeds:
-    #    plot_trajectories(seed=sd, eval_seeds=eval_seeds)
-    #    plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+    for sd in train_seeds:
+       plot_trajectories(seed=sd, eval_seeds=eval_seeds)
+       plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
