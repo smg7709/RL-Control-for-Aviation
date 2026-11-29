@@ -34,5 +34,6 @@ Changed SAC parameters (timesteps = 500000, ent_coef = 0.05)
 
 V7:
 Tweaked reward weights to encourage agent to stick closer to targets
-Changed ent_coef to auto for SAC
+Changed ent_coef to auto and learning starts to 10000 for SAC model
 Reduced number of steps between target updates, decreased deltas
+PPO timesteps increased to 500k

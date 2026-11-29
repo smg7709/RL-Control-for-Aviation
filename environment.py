@@ -37,6 +37,7 @@ class FlightEnv(gym.Env):
         self.speed_delta = 1 # maximum change in cruise speed per time step [knots]
         self.altitude_delta = 50 # maximum change in altitude per time step [ft]
         self.pitch_delta = 0.5 # maximum change in pitch angle per time step [deg]
+        self.kpd = 1.05 # weight for drag due to pitch [-], prevents drag from becoming infinitesimally small
 
         self.step_count = 0 # number of steps
 
@@ -67,21 +68,21 @@ class FlightEnv(gym.Env):
         self.state[0] = self.empty + self.np_random.uniform(low=self.min_fuel, high=self.max_fuel, size=(1,))[0]  # weight of the aircraft [lbf]
         self.state[1] = self.np_random.uniform(low=0, high=30, size=(1,))[0] # wind speed [knots]
         self.state[2] = self.np_random.uniform(low=self.min_speed, high=self.max_speed, size=(1,))[0] # cruise speed [knots]
-        
-        # determine airspeed and drag based on new initial speed, prevents steep decline in airspeed when new episode starts
-        airspeed = (self.state[2] - self.state[1])*self.knots_to_fts # airspeed [ft/s]
-        density = 0.002377 * np.exp(-self.state[4] / 29900) # density based on current altitude [lb/ft^3]
-        pitch_diff = self.deg_to_rad*(self.state[9]-self.trim_pitch) # pitch difference [rad]
-        c_drag_eff = self.c_drag*(1.05*(pitch_diff)**2) # effective coefficient of drag [-], dependent on current pitch angle and trim angle
-        self.drag = 0.5*density*c_drag_eff*self.area*airspeed**2 # calculate aerodynamic drag based on airspeed [lbf]
-
         self.state[3] = self.np_random.uniform(low=400, high=500, size=(1,))[0] # target cruise speed [knots]
         self.state[4] = self.np_random.uniform(low=self.min_altitude, high=self.max_altitude, size=(1,))[0] # cruising altitude [ft]
         self.state[5] = self.np_random.uniform(low=33000, high=self.max_altitude, size=(1,))[0] # target cruising altitude [ft]
         self.state[6] = self.np_random.uniform(low=self.min_fuel, high=self.max_fuel, size=(1,))[0] # fuel amount [lbf]
         self.state[7] = self.np_random.uniform(low=1000, high=3500, size=(1,))[0] # cruise distance [nautical miles]
-        self.state[8] = float(np.clip(self.drag, self.min_thrust, self.max_thrust)) # thrust [lbf]
         self.state[9] = self.np_random.uniform(low=self.min_pitch, high=self.max_pitch, size=(1,))[0] # pitch angle [deg]
+
+        # determine airspeed and drag based on new initial speed, prevents steep decline in airspeed when new episode starts
+        airspeed = (self.state[2] - self.state[1])*self.knots_to_fts # airspeed [ft/s]
+        density = 0.002377 * np.exp(-self.state[4] / 29900) # density based on current altitude [lb/ft^3]
+        pitch_diff = self.deg_to_rad*(self.state[9]-self.trim_pitch) # pitch difference [rad]
+        c_drag_eff = self.c_drag*(1.0+self.kpd*(pitch_diff)**2) # effective coefficient of drag [-], dependent on current pitch angle and trim angle
+        self.drag = 0.5*density*c_drag_eff*self.area*airspeed**2 # calculate aerodynamic drag based on airspeed [lbf]
+
+        self.state[8] = float(np.clip(self.drag, self.min_thrust, self.max_thrust)) # thrust [lbf]
         
         return self._obs(), {}
 
@@ -90,7 +91,6 @@ class FlightEnv(gym.Env):
         g = 32.2 # gravitational acceleration [ft/s^2]
         TSFC = 0.5 # thrust specific fuel consumption [lbs/(lbf*hr)]
         density = 0.002377 * np.exp(-self.state[4] / 29900) # density based on current altitude [lb/ft^3]
-        kpd = 1.05 # weight for drag due to pitch [-], prevents drag from becoming infinitesimally small
         self.step_count += 1 # update step count
         
         # apply action to the environment
@@ -104,7 +104,7 @@ class FlightEnv(gym.Env):
         
         # calculate drag and thrust required to overcome drag
         pitch_diff = self.deg_to_rad*(self.state[9]-self.trim_pitch) # pitch difference [rad]
-        c_drag_eff = self.c_drag*(1.0+kpd*(pitch_diff)**2) # effective coefficient of drag [-], dependent on current pitch angle and trim angle
+        c_drag_eff = self.c_drag*(1.0+self.kpd*(pitch_diff)**2) # effective coefficient of drag [-], dependent on current pitch angle and trim angle
         self.drag = 0.5*density*c_drag_eff*self.area*airspeed**2 # calculate aerodynamic drag based on airspeed [lbf]
         thrust_req = self.drag + self.state[0]*accel_req/g # required thrust to overcome drag and achieve acceleration [lbf]
 

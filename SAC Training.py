@@ -18,7 +18,7 @@ def make_env():
 #   env = VecNormalize(env, norm_obs=True, norm_reward=False) # normalize observations to improve training stability
 
 #   logger = configure(f"./logs/sac_{seed}", ["stdout", "csv"]) # set up logger to log to stdout and csv file
-#   model = SAC("MlpPolicy", env, gamma=0.999, learning_rate=3e-4, ent_coef=0.05, seed=seed, verbose=0) # initialize SAC model
+#   model = SAC("MlpPolicy", env, gamma=0.999, learning_rate=3e-4, ent_coef="auto", learning_starts=10000, seed=seed, verbose=0) # initialize SAC model
 #   model.set_logger(logger) # set the logger for the model
 #   print(f"Training SAC model with seed {seed}...") # print the current seed being trained
 #   model.learn(total_timesteps=400000) # train the model for 400k timesteps
@@ -31,7 +31,7 @@ env = DummyVecEnv([make_env])
 env = VecNormalize(env, norm_obs=True, norm_reward=False) # normalize observations to improve training stability
 
 logger = configure(f"./logs/sac_{10}", ["stdout", "csv"]) # set up logger to log to stdout and csv file
-model = SAC("MlpPolicy", env, gamma=0.995, learning_rate=3e-4, ent_coef="auto", seed=10, verbose=0) # initialize SAC model
+model = SAC("MlpPolicy", env, gamma=0.995, learning_rate=3e-4, ent_coef="auto", learning_starts=10000, seed=10, verbose=0) # initialize SAC model
 model.set_logger(logger) # set the logger for the model
 print(f"Training SAC model with seed {10}...") # print the current seed being trained
 model.learn(total_timesteps=500000) # train the model for 400k timesteps

@@ -5,6 +5,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from gymnasium.wrappers import TimeLimit
 from Environment import FlightEnv
+from matplotlib.ticker import FuncFormatter
 
 def make_env():
     return TimeLimit(FlightEnv(), max_episode_steps=1000)
@@ -266,12 +267,33 @@ def evaluate_ppo(train_seeds, eval_seeds):
     return df
 
 
-if __name__ == "__main__":
-    evaluate_ppo(train_seeds, eval_seeds)
-    plot_metrics(train_seeds)
-    #inspect_seed()
+# if __name__ == "__main__":
+#     #evaluate_ppo(train_seeds, eval_seeds)
+#     #plot_metrics(train_seeds)
+#     #inspect_seed()
 
-    for sd in train_seeds:
-       plot_trajectories(seed=sd, eval_seeds=eval_seeds) # plots cruise speed, altitude, and reward over a specific evaluation seed
-       plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+#     for sd in train_seeds:
+#        plot_trajectories(seed=10, eval_seeds=eval_seeds) # plots cruise speed, altitude, and reward over a specific evaluation seed
+#        #plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
 
+# initialize subplots for metrics
+fig, axs = plt.subplots(1, 2, figsize=(10, 5))
+
+# plot metrics for each seed
+log_data = pd.read_csv(f'./logs/ppo_{10}/progress.csv') # read the log data
+axs[0].plot(log_data["time/total_timesteps"], -log_data["train/entropy_loss"], label=f"Seed {10}") # plot negative entropy loss to show entropy
+axs[1].plot(log_data["time/total_timesteps"], log_data["train/value_loss"], label=f"Seed {10}") # plot value loss
+
+# set axis labels and figure titles
+for a in axs:
+    a.set_xlabel("Total Timesteps")
+    a.legend()
+
+axs[0].set_title("Entropy")
+axs[1].set_title("Value Loss")
+axs[1].set_yscale("log") # log scale to better see value loss
+
+plt.suptitle(f'PPO Metrics (All Seeds)', fontsize=16)
+plt.tight_layout()
+plt.savefig(f'ppo_metrics_all_seeds.png') # save the figure
+plt.close()
