@@ -130,9 +130,9 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
     # plot 3: speed, altitude, and pitch errors across evaluation seeds
     plot_triple(
         df=all_df,
-        metrics=[("speed_error", "Speed Error [knots]"),
-                 ("altitude_error", "Altitude Error [ft]"),
-                 ("pitch_error", "Pitch Error [deg]"),],
+        metrics=[("speed error", "Speed Error [knots]"),
+                 ("altitude error", "Altitude Error [ft]"),
+                 ("pitch error", "Pitch Error [deg]"),],
         title="Speed, Altitude, and Pitch Errors Across Evaluation Seeds",
         ylabel=["Error [knots]", "Error [ft]", "Error [deg]"],
         save_path="tracking_errors_by_eval_seed.png",
@@ -146,4 +146,4 @@ ppo_df = pd.read_csv("ppo_eval_results.csv")
 sac_df = pd.read_csv("sac_eval_results.csv")
 
 # plot results
-all_df = plot_comparison(pi_df, ppo_df, sac_df)
+all_df = plot_comparison(ppo_df, sac_df, pi_df)

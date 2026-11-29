@@ -119,6 +119,9 @@ def evaluate_pi(eval_seeds):
 
         total_reward = 0
         fuel_burned = []
+        speed_errs = []
+        alt_errs = []
+        pitch_errs = []
         done = False
 
         while not done:
@@ -131,24 +134,26 @@ def evaluate_pi(eval_seeds):
             done = terminated or truncated
 
             sn = env.unwrapped.state
-            alt_err = float(sn[5]-sn[4]) # altitude error
-            speed_err = float(sn[3]-sn[2]) # speed error
-            pitch_err = float(3-sn[9]) # pitch error
-            fuel_step = abs(sn[8]*0.5*1/360) # fuel burned per step
-            fuel_burned.append(fuel_step) # append fuel burned
-
-        # summarize fuel burned into an average per step
-        fuel_burned_per_step = float(np.mean(fuel_burned))
+            speed_err = abs(float(sn[3]-sn[2])) # speed error
+            alt_err = abs(float(sn[5]-sn[4])) # altitude error
+            pitch_err = abs(float(3-sn[9])) # pitch error
+            fuel_step = abs(sn[8]*0.5*(1/360)) # fuel burned per step
+            
+            # append tracking terms
+            speed_errs.append(speed_err)
+            alt_errs.append(alt_err)
+            pitch_errs.append(pitch_err)
+            fuel_burned.append(fuel_step) # fuel burned
 
         # append metrics to file
         records.append({
             "controller": "PI",
             "eval_seed": es,
             "return": total_reward,
-            "altitude error": alt_err,
-            "speed error": speed_err,
-            "pitch error": pitch_err,
-            "fuel_burned_per_step": fuel_burned_per_step
+            "altitude error": float(np.mean(alt_errs)),
+            "speed error": float(np.mean(speed_errs)),
+            "pitch error": float(np.mean(pitch_errs)),
+            "fuel_burned_per_step": float(np.mean(fuel_burned))
         })
     
     env.close()

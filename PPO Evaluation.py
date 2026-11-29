@@ -219,6 +219,9 @@ def evaluate_ppo(train_seeds, eval_seeds):
             # initialize reward, termination condition, and tracking lists
             total_reward = 0.0
             fuel_burned = []
+            speed_errs = []
+            alt_errs = []
+            pitch_errs = []
             done = False
 
             while not done:
@@ -229,14 +232,16 @@ def evaluate_ppo(train_seeds, eval_seeds):
                 done = bool(dones[0]) # redefine termination condition
 
                 s = eval_env.envs[0].unwrapped.state # get states
-                speed_err = float(s[3]-s[2])  # speed error
-                alt_err = float(s[5]-s[4]) # altitude error
-                pitch_err = float(3-s[9]) # pitch error
-                fuel_step = abs(s[8]*0.5*1/360) # fuel burned per step
-                fuel_burned.append(fuel_step) # append fuel burned
+                speed_err = abs(float(s[3]-s[2]))  # speed error
+                alt_err = abs(float(s[5]-s[4])) # altitude error
+                pitch_err = abs(float(3-s[9])) # pitch error
+                fuel_step = abs(s[8]*0.5*(1/360)) # fuel burned per step
 
-            # summarize fuel burned into an average per step
-            fuel_burned_per_step = float(np.mean(fuel_burned))
+                # append tracking terms
+                speed_errs.append(speed_err)
+                alt_errs.append(alt_err)
+                pitch_errs.append(pitch_err)
+                fuel_burned.append(fuel_step) # append fuel burned
 
             # append training and evaluation information
             records.append({
@@ -244,10 +249,10 @@ def evaluate_ppo(train_seeds, eval_seeds):
                 "train_seed": train_seed,
                 "eval_seed": es,
                 "return": total_reward,
-                "altitude error": alt_err,
-                "speed error": speed_err,
-                "pitch_error": pitch_err,
-                "fuel_burned_per_step": fuel_burned_per_step
+                "altitude error": float(np.mean(alt_errs)),
+                "speed error": float(np.mean(speed_errs)),
+                "pitch error": float(np.mean(pitch_errs)),
+                "fuel_burned_per_step": float(np.mean(fuel_burned))
             })
 
         eval_env.close()
@@ -269,9 +274,9 @@ def evaluate_ppo(train_seeds, eval_seeds):
 
 if __name__ == "__main__":
     evaluate_ppo(train_seeds, eval_seeds)
-    plot_metrics(train_seeds)
+    #plot_metrics(train_seeds)
     # inspect_seed()
 
-    for sd in train_seeds:
-        plot_trajectories(seed=sd, eval_seeds=eval_seeds) # plots cruise speed, altitude, and reward over a specific evaluation seed
-        plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+    # for sd in train_seeds:
+    #     plot_trajectories(seed=sd, eval_seeds=eval_seeds) # plots cruise speed, altitude, and reward over a specific evaluation seed
+    #     plot_fuel(train_seed=sd, eval_seeds=eval_seeds)

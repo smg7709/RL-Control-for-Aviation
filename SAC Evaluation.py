@@ -92,18 +92,16 @@ def plot_metrics(seeds):
   for sd in seeds:
     log_data = pd.read_csv(f'./logs/sac_{sd}/progress.csv') # read the log data
     axs[0].plot(log_data["time/total_timesteps"], log_data["train/actor_loss"], label=f"Seed {sd}") # plot actor loss
-    axs[1].plot(log_data["time/total_timesteps"], log_data["train/critic_loss"], label=f"Seed {sd}") # plot actor loss
+    axs[1].plot(log_data["time/total_timesteps"], log_data["train/critic_loss"], label=f"Seed {sd}") # plot critic loss
 
   # set axis labels and figure titles
   for a in axs:
     a.set_xlabel("Total Timesteps")
-    a.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{int(x/1000)}k"))
     a.legend()
   
   axs[0].set_title("Actor Loss")
   axs[1].set_title("Critic Loss")
-  axs[0].set_yscale("log") # log scale to better see value loss
-  axs[1].set_yscale("log") # log scale to better see value loss
+  axs[1].set_yscale("log") # log scale to better see critic loss
 
   plt.suptitle(f'SAC Metrics (All Seeds)', fontsize=16)
   plt.tight_layout()
@@ -201,7 +199,7 @@ def evaluate_sac(train_seeds, eval_seeds):
                 speed_err = abs(float(s[3]-s[2]))  # speed error
                 alt_err = abs(float(s[5]-s[4])) # altitude error
                 pitch_err = abs(float(3-s[9])) # pitch error
-                fuel_step = abs(s[8]*0.5*1/360) # fuel burned per step
+                fuel_step = abs(s[8]*0.5*(1/360)) # fuel burned per step
 
                 # append tracking terms
                 speed_errs.append(speed_err)
@@ -239,9 +237,9 @@ def evaluate_sac(train_seeds, eval_seeds):
 
 
 if __name__ == "__main__":
-    evaluate_sac(train_seeds, eval_seeds)
+    #evaluate_sac(train_seeds, eval_seeds)
     plot_metrics(train_seeds)
 
-    for sd in train_seeds:
-       plot_trajectories(seed=sd, eval_seeds=eval_seeds)
-       plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+    # for sd in train_seeds:
+    #    plot_trajectories(seed=sd, eval_seeds=eval_seeds)
+    #    plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
