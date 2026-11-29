@@ -28,7 +28,7 @@ def plot_single(
     ylabel: str,
     save_path: str | None = None,):
 
-    fig, ax = plt.subplots(figsize=(11, 5))
+    fig, ax = plt.subplots(figsize=(5.5, 2.8))
 
     for ctrl in algorithms:
         sub = df[df["controller"] == ctrl]
@@ -67,7 +67,7 @@ def plot_triple(
     ylabel: str,
     save_path: str | None = None,):
 
-    fig, axes = plt.subplots(3, 1, sharex = True, figsize=(11,8))
+    fig, axes = plt.subplots(3, 1, sharex = True, figsize=(5.5,2.8))
 
     for ax, (metric_col, ylabel) in zip(axes, metrics):
             for ctrl in algorithms:
@@ -101,11 +101,6 @@ def plot_triple(
         plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-
-
-
-
-
 def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFrame) -> pd.DataFrame:
     all_df = prepare_controllers(ppo_df, sac_df, pi_df)
 
@@ -115,7 +110,7 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
         metric_col="return",
         title="Mean Episode Reward Across Evaluation Seeds",
         ylabel="Mean Return",
-        save_path="reward_by_eval_seed.png",
+        save_path="reward_by_eval_seed.pdf",
     )
 
     # plot 2: fuel burned per step across evaluation seeds
@@ -124,7 +119,7 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
         metric_col="fuel_burned_per_step",
         title="Mean Fuel Burned per Step Across Evaluation Seeds",
         ylabel="Fuel Burned per Step",
-        save_path="fuel_per_step_by_eval_seed.png",
+        save_path="fuel_per_step_by_eval_seed.pdf",
     )
 
     # plot 3: speed, altitude, and pitch errors across evaluation seeds
@@ -135,7 +130,7 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
                  ("pitch error", "Pitch Error [deg]"),],
         title="Speed, Altitude, and Pitch Errors Across Evaluation Seeds",
         ylabel=["Error [knots]", "Error [ft]", "Error [deg]"],
-        save_path="tracking_errors_by_eval_seed.png",
+        save_path="tracking_errors_by_eval_seed.pdf",
     )
 
     return all_df

@@ -56,7 +56,7 @@ def plot_trajectories(seed, eval_seeds):
         target_alt_history.append(float(s[5]))
 
     # initialize subplots and plot trajectories
-    fig, axs = plt.subplots(1, 3, figsize=(15, 4))
+    fig, axs = plt.subplots(1, 3, figsize=(5.5, 2.8))
 
     axs[0].plot(target_speed_history, color='orange', label="Target")
     axs[0].plot(speed_history, label="Cruise Speed")
@@ -77,7 +77,7 @@ def plot_trajectories(seed, eval_seeds):
 
     plt.suptitle(f'PPO Performance (Training Seed {seed}, Evaluation Seed {es})', fontsize=16)
     plt.tight_layout()
-    plt.savefig(f'ppo_trajectory_t{seed}_e{es}.png') # save the figure
+    plt.savefig(f'ppo_trajectory_t{seed}_e{es}.pdf') # save the figure
     plt.close()
 
     eval_env.close() # close the evaluation environment
@@ -86,7 +86,7 @@ def plot_trajectories(seed, eval_seeds):
 def plot_metrics(seeds):
 
   # initialize subplots for metrics
-  fig, axs = plt.subplots(1, 2, figsize=(10, 5))
+  fig, axs = plt.subplots(1, 2, figsize=(5.5, 2.8))
 
   # plot metrics for each seed
   for sd in seeds:
@@ -105,7 +105,7 @@ def plot_metrics(seeds):
 
   plt.suptitle(f'PPO Metrics (All Seeds)', fontsize=16)
   plt.tight_layout()
-  plt.savefig(f'ppo_metrics_all_seeds.png') # save the figure
+  plt.savefig(f'ppo_metrics_all_seeds.pdf') # save the figure
   plt.close()
 
 def plot_fuel(train_seed, eval_seeds):
@@ -140,7 +140,7 @@ def plot_fuel(train_seed, eval_seeds):
     eval_env.close()
 
     # plot all 20 individual runs
-    plt.figure(figsize=(10, 4))
+    plt.figure(figsize=(5.5, 2.8))
     for sd in fuel_consumed:
         plt.plot(sd, alpha=0.2) # plot fuel consumption for all 20 evaluation runs
 
@@ -159,7 +159,7 @@ def plot_fuel(train_seed, eval_seeds):
     plt.title(f"PPO Fuel Consumed Across All 20 Eval Seeds (Train Seed {train_seed})")
     plt.legend()
     plt.tight_layout()
-    plt.savefig(f"ppo_all_fuel_consumed{train_seed}.png")
+    plt.savefig(f"ppo_all_fuel_consumed{train_seed}.pdf")
     plt.close()
 
 # per seed evaluation for debugging purposes
@@ -283,7 +283,7 @@ def evaluate_ppo(train_seeds, eval_seeds):
 
 
 if __name__ == "__main__":
-    evaluate_ppo(train_seeds, eval_seeds)
+    #evaluate_ppo(train_seeds, eval_seeds)
     plot_metrics(train_seeds)
     # inspect_seed()
 

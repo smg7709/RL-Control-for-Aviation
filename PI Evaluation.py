@@ -68,7 +68,7 @@ def plot_trajectories(eval_seeds):
         target_alt_history.append(float(s_n[5]))
 
     # initialize subplots and plot trajectories
-    fig, axs = plt.subplots(1, 3, figsize=(15, 4))
+    fig, axs = plt.subplots(1, 3, figsize=(5.5, 2.8))
 
     axs[0].plot(target_speed_history, color='orange', label="Target")
     axs[0].plot(speed_history, label="Cruise Speed")
@@ -89,7 +89,7 @@ def plot_trajectories(eval_seeds):
 
     plt.suptitle(f'PI Controller Performance (Evaluation Seed {es})', fontsize=16)
     plt.tight_layout()
-    plt.savefig(f'pi_trajectory_e{es}.png') # save the figure
+    plt.savefig(f'pi_trajectory_e{es}.pdf') # save the figure
     plt.close()
 
     eval_env.close() # close the evaluation environment
@@ -180,5 +180,5 @@ def evaluate_pi(eval_seeds):
 
 if __name__ == "__main__":
     print("Running PI evaluation...")
-    evaluate_pi(eval_seeds)
+    #evaluate_pi(eval_seeds)
     plot_trajectories(eval_seeds)
