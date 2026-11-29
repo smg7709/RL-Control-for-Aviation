@@ -10,7 +10,7 @@ class FlightEnv(gym.Env):
         super(FlightEnv, self).__init__()
 
         # initialize aircraft parameters
-        self.empty = 110000 # weight of the aircraft [lbf]
+        self.empty = 110000 # weight of the aircraft [lbs]
         self.area = 1344 # frontal area [ft^2]
         self.c_drag = 0.035 # coefficient of drag [-]
 
@@ -27,8 +27,8 @@ class FlightEnv(gym.Env):
         self.max_pitch = 20 # maximum pitch angle [deg]
         self.trim_pitch = 3 # trim pitch angle [deg]
 
-        self.min_fuel = 15000 # minimum fuel weight [lbf]
-        self.max_fuel = 25000 # maximum fuel weight [lbf]
+        self.min_fuel = 15000 # minimum fuel weight [lbs]
+        self.max_fuel = 25000 # maximum fuel weight [lbs]
 
         # initialize simulation parameters
         self.dt = 1/360 # time step [hr]
@@ -65,13 +65,13 @@ class FlightEnv(gym.Env):
         self.state = np.zeros(10, dtype=np.float32) # initialize the state array
         
         # point mass model initial state
-        self.state[0] = self.empty + self.np_random.uniform(low=self.min_fuel, high=self.max_fuel, size=(1,))[0]  # weight of the aircraft [lbf]
+        self.state[0] = self.empty + self.np_random.uniform(low=self.min_fuel, high=self.max_fuel, size=(1,))[0]  # weight of the aircraft [lbs]
         self.state[1] = self.np_random.uniform(low=0, high=30, size=(1,))[0] # wind speed [knots]
         self.state[2] = self.np_random.uniform(low=self.min_speed, high=self.max_speed, size=(1,))[0] # cruise speed [knots]
         self.state[3] = self.np_random.uniform(low=400, high=500, size=(1,))[0] # target cruise speed [knots]
         self.state[4] = self.np_random.uniform(low=self.min_altitude, high=self.max_altitude, size=(1,))[0] # cruising altitude [ft]
         self.state[5] = self.np_random.uniform(low=33000, high=self.max_altitude, size=(1,))[0] # target cruising altitude [ft]
-        self.state[6] = self.np_random.uniform(low=self.min_fuel, high=self.max_fuel, size=(1,))[0] # fuel amount [lbf]
+        self.state[6] = self.np_random.uniform(low=self.min_fuel, high=self.max_fuel, size=(1,))[0] # fuel amount [lbs]
         self.state[7] = self.np_random.uniform(low=1000, high=3500, size=(1,))[0] # cruise distance [nautical miles]
         self.state[9] = self.np_random.uniform(low=self.min_pitch, high=self.max_pitch, size=(1,))[0] # pitch angle [deg]
 
