@@ -56,7 +56,7 @@ def plot_trajectories(seed, eval_seeds):
         target_alt_history.append(float(s[5]))
 
     # initialize subplots and plot trajectories
-    fig, axs = plt.subplots(1, 3, figsize=(5.5, 2.8))
+    fig, axs = plt.subplots(3, 1, figsize=(4, 9))
 
     axs[0].plot(target_speed_history, color='orange', label="Target")
     axs[0].plot(speed_history, label="Cruise Speed")
@@ -66,16 +66,16 @@ def plot_trajectories(seed, eval_seeds):
 
     # set axis labels and figure titles
     for a, y1 in zip(axs, ["Speed [knots]", "Altitude [ft]", "Reward"]):
-        a.set_xlabel("Step")
-        a.set_ylabel(y1)
+        a.set_xlabel("Step", fontsize=9)
+        a.set_ylabel(y1, fontsize=9)
 
-    axs[0].set_title("Cruise Speed")
-    axs[1].set_title("Altitude")
-    axs[2].set_title("Reward")
-    axs[0].legend()
-    axs[1].legend()
+    axs[0].set_title("Cruise Speed", fontsize=11)
+    axs[1].set_title("Altitude", fontsize=11)
+    axs[2].set_title("Reward", fontsize=11)
+    axs[0].legend(fontsize=9)
+    axs[1].legend(fontsize=9)
 
-    plt.suptitle(f'PPO Performance (Training Seed {seed}, Evaluation Seed {es})', fontsize=16)
+    plt.suptitle(f'PPO Performance (TS: {seed}, ES: {es})', fontsize=13)
     plt.tight_layout()
     plt.savefig(f'ppo_trajectory_t{seed}_e{es}.pdf') # save the figure
     plt.close()
@@ -86,7 +86,7 @@ def plot_trajectories(seed, eval_seeds):
 def plot_metrics(seeds):
 
   # initialize subplots for metrics
-  fig, axs = plt.subplots(1, 2, figsize=(5.5, 2.8))
+  fig, axs = plt.subplots(2, 1, figsize=(4, 6))
 
   # plot metrics for each seed
   for sd in seeds:
@@ -96,14 +96,14 @@ def plot_metrics(seeds):
 
   # set axis labels and figure titles
   for a in axs:
-    a.set_xlabel("Total Timesteps")
-    a.legend()
+    a.set_xlabel("Total Timesteps", fontsize=9)
 
-  axs[0].set_title("Entropy")
-  axs[1].set_title("Value Loss")
+  axs[0].set_title("Entropy", fontsize=11)
+  axs[1].set_title("Value Loss", fontsize=11)
   axs[1].set_yscale("log") # log scale to better see value loss
+  axs[0].legend(fontsize=7)
 
-  plt.suptitle(f'PPO Metrics (All Seeds)', fontsize=16)
+  plt.suptitle(f'PPO Metrics (All Seeds)', fontsize=13)
   plt.tight_layout()
   plt.savefig(f'ppo_metrics_all_seeds.pdf') # save the figure
   plt.close()

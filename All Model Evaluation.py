@@ -28,7 +28,7 @@ def plot_single(
     ylabel: str,
     save_path: str | None = None,):
 
-    fig, ax = plt.subplots(figsize=(5.5, 2.8))
+    fig, ax = plt.subplots(figsize=(5, 6))
 
     for ctrl in algorithms:
         sub = df[df["controller"] == ctrl]
@@ -41,19 +41,19 @@ def plot_single(
             vals,
             marker="o",
             markersize=4,
-            linewidth=1.8,
+            linewidth=1,
             label=ctrl,
             color=COLORS[ctrl],
             alpha=0.9,
         )
 
-    ax.set_title(title)
-    ax.set_xlabel("Evaluation Seed")
-    ax.set_ylabel(ylabel)
+    ax.set_title(title, fontsize=13)
+    ax.set_xlabel("Evaluation Seed", fontsize=11)
+    ax.set_ylabel(ylabel, fontsize=11)
     ax.set_xticks(eval_seeds)
-    ax.set_xticklabels([str(es) for es in eval_seeds], rotation=45, ha="right", fontsize=8)
+    ax.set_xticklabels([str(es) for es in eval_seeds], rotation=45, ha="right", fontsize=7)
     ax.grid(True, linestyle="--", alpha=0.35)
-    ax.legend(title="Controller")
+    ax.legend(title="Controller", fontsize=7)
 
     plt.tight_layout()
     if save_path:
@@ -67,7 +67,7 @@ def plot_triple(
     ylabel: str,
     save_path: str | None = None,):
 
-    fig, axes = plt.subplots(3, 1, sharex = True, figsize=(5.5,2.8))
+    fig, axes = plt.subplots(3, 1, sharex = True, figsize=(5, 9))
 
     for ax, (metric_col, ylabel) in zip(axes, metrics):
             for ctrl in algorithms:
@@ -81,20 +81,20 @@ def plot_triple(
                     vals,
                     marker="o",
                     markersize=4,
-                    linewidth=1.8,
+                    linewidth=1,
                     label=ctrl,
                     color=COLORS[ctrl],
                     alpha=0.9,
                 )
 
-            ax.set_ylabel(ylabel)
+            ax.set_ylabel(ylabel, fontsize=9)
             ax.grid(True, linestyle="--", alpha=0.35)
 
-    axes[0].set_title(title)
-    axes[0].legend(title="Controller")
-    axes[-1].set_xlabel("Evaluation Seed")
+    axes[0].set_title(title, fontsize=13)
+    axes[0].legend(title="Controller", fontsize=7)
+    axes[-1].set_xlabel("Evaluation Seed", fontsize=9)
     axes[-1].set_xticks(eval_seeds)
-    axes[-1].set_xticklabels([str(es) for es in eval_seeds], rotation=45, ha="right", fontsize=8)
+    axes[-1].set_xticklabels([str(es) for es in eval_seeds], rotation=45, ha="right", fontsize=7)
 
     plt.tight_layout()
     if save_path:
@@ -108,7 +108,7 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
     plot_single(
         df=all_df,
         metric_col="return",
-        title="Mean Episode Reward Across Evaluation Seeds",
+        title="Mean Episode Reward Across ES",
         ylabel="Mean Return",
         save_path="reward_by_eval_seed.pdf",
     )
@@ -117,7 +117,7 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
     plot_single(
         df=all_df,
         metric_col="fuel_burned_per_step",
-        title="Mean Fuel Burned per Step Across Evaluation Seeds",
+        title="Mean Fuel Burned per Step Across ES",
         ylabel="Fuel Burned per Step",
         save_path="fuel_per_step_by_eval_seed.pdf",
     )
@@ -128,8 +128,8 @@ def plot_comparison(ppo_df: pd.DataFrame, sac_df: pd.DataFrame, pi_df: pd.DataFr
         metrics=[("speed error", "Speed Error [knots]"),
                  ("altitude error", "Altitude Error [ft]"),
                  ("pitch error", "Pitch Error [deg]"),],
-        title="Speed, Altitude, and Pitch Errors Across Evaluation Seeds",
-        ylabel=["Error [knots]", "Error [ft]", "Error [deg]"],
+        title="Trajectory Errors Across ES",
+        ylabel=["Speed [knots]", "Altitude [ft]", "Pitch [deg]"],
         save_path="tracking_errors_by_eval_seed.pdf",
     )
 

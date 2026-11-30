@@ -68,7 +68,7 @@ def plot_trajectories(eval_seeds):
         target_alt_history.append(float(s_n[5]))
 
     # initialize subplots and plot trajectories
-    fig, axs = plt.subplots(1, 3, figsize=(5.5, 2.8))
+    fig, axs = plt.subplots(3, 1, figsize=(4, 9))
 
     axs[0].plot(target_speed_history, color='orange', label="Target")
     axs[0].plot(speed_history, label="Cruise Speed")
@@ -78,16 +78,16 @@ def plot_trajectories(eval_seeds):
 
     # set axis labels and figure titles
     for a, y1 in zip(axs, ["Speed [knots]", "Altitude [ft]", "Reward"]):
-        a.set_xlabel("Step")
-        a.set_ylabel(y1)
+        a.set_xlabel("Step", fontsize=9)
+        a.set_ylabel(y1, fontsize=9)
 
-    axs[0].set_title("Cruise Speed")
-    axs[1].set_title("Altitude")
-    axs[2].set_title("Reward")
-    axs[0].legend()
-    axs[1].legend()
+    axs[0].set_title("Cruise Speed", fontsize=11)
+    axs[1].set_title("Altitude", fontsize=11)
+    axs[2].set_title("Reward", fontsize=11)
+    axs[0].legend(fontsize=9)
+    axs[1].legend(fontsize=9)
 
-    plt.suptitle(f'PI Controller Performance (Evaluation Seed {es})', fontsize=16)
+    plt.suptitle(f'PI Controller Performance (ES: {es})', fontsize=13)
     plt.tight_layout()
     plt.savefig(f'pi_trajectory_e{es}.pdf') # save the figure
     plt.close()
