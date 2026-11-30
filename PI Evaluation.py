@@ -1,3 +1,4 @@
+# SCRIPT INITIALIZATION ---------------------------------------------------------------------------------------------
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -6,13 +7,16 @@ from PIController import PIController
 from gymnasium.wrappers import TimeLimit
 from stable_baselines3.common.vec_env import DummyVecEnv, VecEnv
 
-
-train_seeds = [10, 11, 12, 13, 14]
+# define evaluation seeds
 eval_seeds = list(range(1000, 1020))
 
+# FUNCTIONS ---------------------------------------------------------------------------------------------------------
+
+# function to create time limited environment
 def make_env():
     return TimeLimit(FlightEnv(), max_episode_steps=1000) # limit the number of steps per episode to 1000 (~2.75 hrs of flight)
 
+# reset environment
 def reset_env(env, seed: int):
     if isinstance(env, VecEnv):
         env.seed(seed)
@@ -20,6 +24,7 @@ def reset_env(env, seed: int):
     obs, _ = env.reset(seed=seed)
     return obs
 
+# step
 def step_env(env, action):
     if isinstance(env, VecEnv):
         obs, reward, done, info = env.step(action)
@@ -27,11 +32,12 @@ def step_env(env, action):
     obs, reward, terminated, truncated, info = env.step(action)
     return obs, float(reward), bool(terminated or truncated), info
 
+# plot speed, altitude, and reward over seeds
 def plot_trajectories(eval_seeds):
-
   eval_env = DummyVecEnv([make_env]) # create a new evaluation environment
-  unwrapped_env = eval_env.envs[0].unwrapped
+  unwrapped_env = eval_env.envs[0].unwrapped # get unwrapped environment
 
+  # define controller
   controller = PIController(
       speed_delta=unwrapped_env.speed_delta,
       altitude_delta=unwrapped_env.altitude_delta,
@@ -59,7 +65,7 @@ def plot_trajectories(eval_seeds):
             break
 
         # append trajectories to lists
-        s_n = unwrapped_env.state
+        s_n = unwrapped_env.state # get states
         reward_history.append(float(reward[0]))
         fuel_history.append(float(s_n[6]))
         speed_history.append(float(s_n[2]))
@@ -67,16 +73,17 @@ def plot_trajectories(eval_seeds):
         target_speed_history.append(float(s_n[3]))
         target_alt_history.append(float(s_n[5]))
 
-    # initialize subplots and plot trajectories
+    # initialize subplot
     fig, axs = plt.subplots(3, 1, figsize=(4, 9))
 
+    # plot trajectories
     axs[0].plot(target_speed_history, color='orange', label="Target")
     axs[0].plot(speed_history, label="Cruise Speed")
     axs[1].plot(target_alt_history, color='orange', label="Target")
     axs[1].plot(alt_history, label="Altitude")
     axs[2].plot(reward_history)
 
-    # set axis labels and figure titles
+    # format plot
     for a, y1 in zip(axs, ["Speed [knots]", "Altitude [ft]", "Reward"]):
         a.set_xlabel("Step", fontsize=9)
         a.set_ylabel(y1, fontsize=9)
@@ -89,12 +96,14 @@ def plot_trajectories(eval_seeds):
 
     plt.suptitle(f'PI Controller Performance (ES: {es})', fontsize=13)
     plt.tight_layout()
-    plt.savefig(f'pi_trajectory_e{es}.pdf') # save the figure
+    
+    # save plot
+    plt.savefig(f'pi_trajectory_e{es}.pdf')
     plt.close()
 
     eval_env.close() # close the evaluation environment
 
-
+# PI CONTROLLER EVALUATION -----------------------------------------------------------------------------------------------------------
 def evaluate_pi(eval_seeds):
     env = make_env()
     pi_contoller = PIController(
@@ -117,6 +126,7 @@ def evaluate_pi(eval_seeds):
         controller = PIController(speed_delta = env.unwrapped.speed_delta, altitude_delta = env.unwrapped.altitude_delta, pitch_delta = env.unwrapped.pitch_delta)
         controller.reset()
 
+        # create lists for components
         total_reward = 0
         fuel_burned = []
         speed_errs = []
@@ -125,15 +135,14 @@ def evaluate_pi(eval_seeds):
         done = False
 
         while not done:
-            s = env.unwrapped.state
+            s = env.unwrapped.state # get current state for controller
+            action, _ = controller.predict(s) # pick action
+            obs, reward, terminated, truncated, info = env.step(action) # step environment
 
-            action, _ = controller.predict(s)
-            obs, reward, terminated, truncated, info = env.step(action)
-
-            total_reward += float(reward)
+            total_reward += float(reward) # append reward
             done = terminated or truncated
 
-            sn = env.unwrapped.state
+            sn = env.unwrapped.state # get next state
             speed_err = abs(float(sn[3]-sn[2])) # speed error
             alt_err = abs(float(sn[5]-sn[4])) # altitude error
             pitch_err = abs(float(3-sn[9])) # pitch error
@@ -143,7 +152,7 @@ def evaluate_pi(eval_seeds):
             speed_errs.append(speed_err)
             alt_errs.append(alt_err)
             pitch_errs.append(pitch_err)
-            fuel_burned.append(fuel_step) # fuel burned
+            fuel_burned.append(fuel_step)
 
         # append metrics to file
         records.append({
@@ -163,7 +172,7 @@ def evaluate_pi(eval_seeds):
     out_csv = "pi_eval_results.csv"
     df.to_csv(out_csv, index=False)
 
-    # save summary across all training and eval seeds
+    # save summary across all eval seeds
     sum_metrics = ["return", "fuel_burned_per_step", "speed error", "altitude error", "pitch error"]
     rows = []
     for m in sum_metrics:
@@ -180,5 +189,5 @@ def evaluate_pi(eval_seeds):
 
 if __name__ == "__main__":
     print("Running PI evaluation...")
-    #evaluate_pi(eval_seeds)
+    evaluate_pi(eval_seeds)
     plot_trajectories(eval_seeds)

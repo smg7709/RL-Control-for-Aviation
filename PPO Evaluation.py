@@ -1,3 +1,4 @@
+# SCRIPT INITIALIZATION ---------------------------------------------------------------------------
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -5,8 +6,10 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from gymnasium.wrappers import TimeLimit
 from Environment import FlightEnv
-from matplotlib.ticker import FuncFormatter
 
+# INITIALIZATION ---------------------------------------------------------------------------------
+
+# function to create time limited environment
 def make_env():
     return TimeLimit(FlightEnv(), max_episode_steps=1000)
 
@@ -16,7 +19,7 @@ eval_seeds = list(range(1000, 1020))
 
 # PLOTTING FUNCTIONS ------------------------------------------------------------------------------
 
-# define a function to plot cruise speed, altitude, and reward over the course of an episode
+# plot cruise speed, altitude, and reward over the course of an episode
 def plot_trajectories(seed, eval_seeds):
 
   eval_env = DummyVecEnv([make_env]) # create a new evaluation environment
@@ -39,7 +42,7 @@ def plot_trajectories(seed, eval_seeds):
     reward_history = []
 
     for _ in range(1000):
-        action, _ = model.predict(obs, deterministic=True)  # trained policy w/ no exploration
+        action, _ = model.predict(obs, deterministic=True)
         obs, reward, done, info = eval_env.step(action)
         
         if done[0]: # check if the episode is done
@@ -55,16 +58,17 @@ def plot_trajectories(seed, eval_seeds):
         target_speed_history.append(float(s[3]))
         target_alt_history.append(float(s[5]))
 
-    # initialize subplots and plot trajectories
+    # initialize subplot
     fig, axs = plt.subplots(3, 1, figsize=(4, 9))
 
+    # plot trajectories
     axs[0].plot(target_speed_history, color='orange', label="Target")
     axs[0].plot(speed_history, label="Cruise Speed")
     axs[1].plot(target_alt_history, color='orange', label="Target")
     axs[1].plot(alt_history, label="Altitude")
     axs[2].plot(reward_history)
 
-    # set axis labels and figure titles
+    # format plot
     for a, y1 in zip(axs, ["Speed [knots]", "Altitude [ft]", "Reward"]):
         a.set_xlabel("Step", fontsize=9)
         a.set_ylabel(y1, fontsize=9)
@@ -77,12 +81,14 @@ def plot_trajectories(seed, eval_seeds):
 
     plt.suptitle(f'PPO Performance (TS: {seed}, ES: {es})', fontsize=13)
     plt.tight_layout()
-    plt.savefig(f'ppo_trajectory_t{seed}_e{es}.pdf') # save the figure
+    
+    # save plot
+    plt.savefig(f'ppo_trajectory_t{seed}_e{es}.pdf')
     plt.close()
 
     eval_env.close() # close the evaluation environment
 
-# define function for plotting PPO model metrics (entropy, value loss)
+# plot PPO model metrics (entropy, value loss)
 def plot_metrics(seeds):
 
   # initialize subplots for metrics
@@ -94,7 +100,7 @@ def plot_metrics(seeds):
     axs[0].plot(log_data["time/total_timesteps"], -log_data["train/entropy_loss"], label=f"Seed {sd}") # plot negative entropy loss to show entropy
     axs[1].plot(log_data["time/total_timesteps"], log_data["train/value_loss"], label=f"Seed {sd}") # plot value loss
 
-  # set axis labels and figure titles
+  # format plot
   for a in axs:
     a.set_xlabel("Total Timesteps", fontsize=9)
 
@@ -105,9 +111,12 @@ def plot_metrics(seeds):
 
   plt.suptitle(f'PPO Metrics (All Seeds)', fontsize=13)
   plt.tight_layout()
-  plt.savefig(f'ppo_metrics_all_seeds.pdf') # save the figure
+  
+  # save plot
+  plt.savefig(f'ppo_metrics_all_seeds.pdf')
   plt.close()
 
+# plot fuel over all 20 evaluation seeds with mean usage
 def plot_fuel(train_seed, eval_seeds):
 
     # create new instance of environment
@@ -115,7 +124,7 @@ def plot_fuel(train_seed, eval_seeds):
     eval_env = VecNormalize.load(f"ppo_vecnormalize.pkl_{train_seed}", eval_env)
     eval_env.training = False
     eval_env.norm_reward = False
-    model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env)
+    model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env) # load the trained model
 
     fuel_consumed = [] # initialize empty list for total fuel consumption
 
@@ -132,21 +141,23 @@ def plot_fuel(train_seed, eval_seeds):
             if done[0]:
                 break
 
-            s = eval_env.envs[0].unwrapped.state # get observations
+            s = eval_env.envs[0].unwrapped.state # get states
             fuel_step.append(abs(s[8]*0.5*1/360)) # append fuel used per timestep
 
         fuel_consumed.append(fuel_step) # append total fuel consumption
     
-    eval_env.close()
+    eval_env.close() # close evaluation environment
 
-    # plot all 20 individual runs
+    # initialize plot
     plt.figure(figsize=(5.5, 2.8))
+
+    # plot fuel consumption for all 20 evaluation runs
     for sd in fuel_consumed:
-        plt.plot(sd, alpha=0.2) # plot fuel consumption for all 20 evaluation runs
+        plt.plot(sd, alpha=0.2)
 
     # ensure lists have equal elements in the case of <1000 steps
-    max_l = max(len(ep) for ep in fuel_consumed)
-    padded_fuel = np.full((len(fuel_consumed), max_l), np.nan)
+    max_l = max(len(ep) for ep in fuel_consumed) # max list length
+    padded_fuel = np.full((len(fuel_consumed), max_l), np.nan) # append shorter lists with empty values
     for n, ep in enumerate(fuel_consumed):
        padded_fuel[n, :len(ep)] = ep
 
@@ -154,23 +165,27 @@ def plot_fuel(train_seed, eval_seeds):
     mean_consumption = np.nanmean(padded_fuel, axis=0)
     plt.plot(mean_consumption, color="navy", linewidth=2, label="Mean Fuel Consumption")
     plt.axhline(0.0, color="black", linestyle="--", linewidth=1)
+
+    # format plot
     plt.xlabel("Step")
     plt.ylabel("Fuel Burned [lbf]")
     plt.title(f"PPO Fuel Consumed Across All 20 Eval Seeds (Train Seed {train_seed})")
     plt.legend()
     plt.tight_layout()
+
+    # save plot
     plt.savefig(f"ppo_all_fuel_consumed{train_seed}.pdf")
     plt.close()
 
 # per seed evaluation for debugging purposes
-def inspect_seed(train_seed: int = 10, eval_seed: int = 1015, max_steps: int = 1000, print_every: int = 25):
+def inspect_seed(train_seed: int = 10, eval_seed: int = 1015, max_steps: int = 1000):
     eval_env = DummyVecEnv([make_env])
-    eval_env = VecNormalize.load(f"ppo_vecnormalize.pkl_{train_seed}", eval_env)
+    eval_env = VecNormalize.load(f"ppo_vecnormalize.pkl_{train_seed}", eval_env) # load the normalized statistics
     eval_env.training = False
     eval_env.norm_reward = False
 
-    model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env)
-    unwrapped_env = eval_env.envs[0].unwrapped
+    model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env) # load the trained model
+    unwrapped_env = eval_env.envs[0].unwrapped # get unwrapped environment
 
     eval_env.seed(eval_seed)
     obs = eval_env.reset()
@@ -179,9 +194,10 @@ def inspect_seed(train_seed: int = 10, eval_seed: int = 1015, max_steps: int = 1
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, done, info = eval_env.step(action)
 
-        s = unwrapped_env.state
-        act = np.asarray(action).squeeze()
+        s = unwrapped_env.state # get states
+        act = np.asarray(action).squeeze() # get actions
 
+        # print step, action, reward, and resulting states
         print(
             f"step={step:4d} | "
             f"act=[{act[0]:+.3f}, {act[1]:+.3f}, {act[2]:+.3f}] | "
@@ -192,14 +208,14 @@ def inspect_seed(train_seed: int = 10, eval_seed: int = 1015, max_steps: int = 1
             f"rew={float(reward[0]):+6.2f}"
         )
 
+        # end episode when finished
         if done[0]:
             print(f"Episode ended at step {step}")
             break
 
-        eval_env.close()
+        eval_env.close() # close evaluation environment
 
 # PPO EVALUATION FUNCTION ---------------------------------------------------------------------
-
 def evaluate_ppo(train_seeds, eval_seeds):
     records = []
 
@@ -210,7 +226,7 @@ def evaluate_ppo(train_seeds, eval_seeds):
         eval_env.training = False # set the evaluation environment to evaluation mode
         eval_env.norm_reward = False # disable reward normalization
 
-        model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env) # load trained model
+        model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env) # load the trained model
 
         for es in eval_seeds:
             eval_env.seed(es)
@@ -241,7 +257,7 @@ def evaluate_ppo(train_seeds, eval_seeds):
                 speed_errs.append(speed_err)
                 alt_errs.append(alt_err)
                 pitch_errs.append(pitch_err)
-                fuel_burned.append(fuel_step) # append fuel burned
+                fuel_burned.append(fuel_step)
 
             # append training and evaluation information
             records.append({
@@ -255,8 +271,9 @@ def evaluate_ppo(train_seeds, eval_seeds):
                 "fuel_burned_per_step": float(np.mean(fuel_burned))
             })
 
-        eval_env.close()
+        eval_env.close() # close the evaluation environment
 
+    # save data frame as csv
     df = pd.DataFrame(records)
     df.to_csv("ppo_eval_results.csv", index=False)
 
@@ -283,10 +300,10 @@ def evaluate_ppo(train_seeds, eval_seeds):
 
 
 if __name__ == "__main__":
-    #evaluate_ppo(train_seeds, eval_seeds)
+    evaluate_ppo(train_seeds, eval_seeds)
     plot_metrics(train_seeds)
     # inspect_seed()
 
     for sd in train_seeds:
-        plot_trajectories(seed=sd, eval_seeds=eval_seeds) # plots cruise speed, altitude, and reward over a specific evaluation seed
+        plot_trajectories(seed=sd, eval_seeds=eval_seeds)
         plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
