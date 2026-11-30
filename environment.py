@@ -2,7 +2,6 @@
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
-from stable_baselines3.common.env_checker import check_env
 
 # CUSTOM OPEN AI GYM ENVIRONMENT ---------------------------------------------------------------------------------
 class FlightEnv(gym.Env):
@@ -177,9 +176,3 @@ class FlightEnv(gym.Env):
             self.state[9], # pitch angle [deg]
             (self.trim_pitch - self.state[9]), # pitch error (trim - current)
         ], dtype=np.float32)
-
-
-# ENVIRONMENT CHECKER ---------------------------------------------------------------------------------------------
-# env = FlightEnv()
-# check_env(env, warn=True) 
-# print("No issues found")
