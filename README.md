@@ -2,7 +2,11 @@
 
 This program implements a point mass model containing drag, thrust, pitch, speed, and altitude for a Boeing 737 Next Generation aircraft, which uses an RL agent and observations from the environment and targets to maximize fuel efficiency during the cruise portion of the flight.
 
-Versions:
+Prerequisites -----------------------------------------------------------------------------------------------------------------------------
+- OpenAI Gymnasium
+- General python databases (Numpy, matplotlib, pandas,)
+
+Version History ---------------------------------------------------------------------------------------------------------------------------
 
 V1:
 Standard PPO and RL parameters
