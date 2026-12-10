@@ -218,6 +218,7 @@ def inspect_seed(train_seed: int = 10, eval_seed: int = 1015, max_steps: int = 1
 # PPO EVALUATION FUNCTION ---------------------------------------------------------------------
 def evaluate_ppo(train_seeds, eval_seeds):
     records = []
+    step_rewards = {es: [] for es in eval_seeds} # initialize dictionary to store step rewards for each evaluation seed
 
     for train_seed in train_seeds:
         # build evaluation env and load frozen normalization stats for each trained seed
@@ -234,6 +235,7 @@ def evaluate_ppo(train_seeds, eval_seeds):
 
             # initialize reward, termination condition, and tracking lists
             total_reward = 0.0
+            ep_rewards = []
             fuel_burned = []
             speed_errs = []
             alt_errs = []
@@ -244,7 +246,9 @@ def evaluate_ppo(train_seeds, eval_seeds):
                 action, _ = model.predict(obs, deterministic=True)
                 obs, reward, dones, info = eval_env.step(action)
 
-                total_reward += float(reward[0]) # append reward
+                step_r = float(reward[0]) # get reward for this step
+                ep_rewards.append(step_r) # append reward to episode rewards
+                total_reward += step_r # append reward
                 done = bool(dones[0]) # redefine termination condition
 
                 s = eval_env.envs[0].unwrapped.state # get states
@@ -258,6 +262,8 @@ def evaluate_ppo(train_seeds, eval_seeds):
                 alt_errs.append(alt_err)
                 pitch_errs.append(pitch_err)
                 fuel_burned.append(fuel_step)
+
+            step_rewards[es].append(ep_rewards) # append episode rewards to step_rewards dictionary
 
             # append training and evaluation information
             records.append({
@@ -296,13 +302,13 @@ def evaluate_ppo(train_seeds, eval_seeds):
     overall_sum = pd.DataFrame(rows)
     overall_sum.to_csv("ppo_overall_summary.csv", index=False)
 
-    return df
+    return df, step_rewards
 
 
 if __name__ == "__main__":
     evaluate_ppo(train_seeds, eval_seeds)
     plot_metrics(train_seeds)
-    # inspect_seed()
+    #inspect_seed()
 
     for sd in train_seeds:
         plot_trajectories(seed=sd, eval_seeds=eval_seeds)

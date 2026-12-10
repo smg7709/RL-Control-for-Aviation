@@ -180,6 +180,7 @@ def plot_fuel(train_seed, eval_seeds):
 # SAC EVALUATION FUNCTION ---------------------------------------------------------------------
 def evaluate_sac(train_seeds, eval_seeds):
     records = []
+    step_rewards = {es: [] for es in eval_seeds} # initialize dictionary to store step rewards for each evaluation seed
 
     for train_seed in train_seeds:
         # build evaluation env and load frozen normalization stats for each trained seed
@@ -194,8 +195,9 @@ def evaluate_sac(train_seeds, eval_seeds):
             eval_env.seed(es)
             obs = eval_env.reset()
 
-            # initialize reward, termination condition, and tracking lists
+            # initialize rewards, termination condition, and tracking lists
             total_reward = 0.0
+            ep_rewards = []
             fuel_burned = []
             speed_errs = []
             alt_errs = []
@@ -206,7 +208,9 @@ def evaluate_sac(train_seeds, eval_seeds):
                 action, _ = model.predict(obs, deterministic=True)
                 obs, reward, dones, info = eval_env.step(action)
 
-                total_reward += float(reward[0]) # append reward
+                step_r = float(reward[0]) # get reward for this step
+                total_reward += step_r # append reward
+                ep_rewards.append(step_r) # append reward to episode rewards
                 done = bool(dones[0]) # redefine termination condition
 
                 s = eval_env.envs[0].unwrapped.state # get states
@@ -258,7 +262,7 @@ def evaluate_sac(train_seeds, eval_seeds):
     overall_sum = pd.DataFrame(rows)
     overall_sum.to_csv("sac_overall_summary.csv", index=False)
 
-    return df
+    return df, step_rewards
 
 if __name__ == "__main__":
     evaluate_sac(train_seeds, eval_seeds)
