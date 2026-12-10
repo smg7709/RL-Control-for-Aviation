@@ -180,7 +180,7 @@ def plot_fuel(train_seed, eval_seeds):
 # SAC EVALUATION FUNCTION ---------------------------------------------------------------------
 def evaluate_sac(train_seeds, eval_seeds):
     records = []
-    step_rewards = {es: [] for es in eval_seeds} # initialize dictionary to store step rewards for each evaluation seed
+    step_rewards = {int(es): [] for es in eval_seeds} # initialize dictionary to store step rewards for each evaluation seed
 
     for train_seed in train_seeds:
         # build evaluation env and load frozen normalization stats for each trained seed
@@ -192,11 +192,10 @@ def evaluate_sac(train_seeds, eval_seeds):
         model = SAC.load(f"sac_flight_model_{train_seed}", env=eval_env) # load trained model
 
         for es in eval_seeds:
-            eval_env.seed(es)
+            eval_env.seed(int(es))
             obs = eval_env.reset()
 
             # initialize rewards, termination condition, and tracking lists
-            total_reward = 0.0
             ep_rewards = []
             fuel_burned = []
             speed_errs = []
@@ -209,7 +208,6 @@ def evaluate_sac(train_seeds, eval_seeds):
                 obs, reward, dones, info = eval_env.step(action)
 
                 step_r = float(reward[0]) # get reward for this step
-                total_reward += step_r # append reward
                 ep_rewards.append(step_r) # append reward to episode rewards
                 done = bool(dones[0]) # redefine termination condition
 
@@ -225,12 +223,14 @@ def evaluate_sac(train_seeds, eval_seeds):
                 pitch_errs.append(pitch_err)
                 fuel_burned.append(fuel_step) # append fuel burned
 
+            step_rewards[int(es)].append(ep_rewards)
+
             # append training and evaluation information
             records.append({
                 "controller": "SAC",
                 "train_seed": train_seed,
-                "eval_seed": es,
-                "return": total_reward,
+                "eval_seed": int(es),
+                "return": sum(ep_rewards),
                 "altitude error": float(np.mean(alt_errs)),
                 "speed error": float(np.mean(speed_errs)),
                 "pitch error": float(np.mean(pitch_errs)),
@@ -266,8 +266,8 @@ def evaluate_sac(train_seeds, eval_seeds):
 
 if __name__ == "__main__":
     evaluate_sac(train_seeds, eval_seeds)
-    plot_metrics(train_seeds)
+    # plot_metrics(train_seeds)
 
-    for sd in train_seeds:
-       plot_trajectories(seed=sd, eval_seeds=eval_seeds)
-       plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+    # for sd in train_seeds:
+    #    plot_trajectories(seed=sd, eval_seeds=eval_seeds)
+    #    plot_fuel(train_seed=sd, eval_seeds=eval_seeds)

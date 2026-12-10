@@ -4,114 +4,66 @@ import matplotlib.pyplot as plt
 from PPO_Evaluation import evaluate_ppo
 from SAC_Evaluation import evaluate_sac
 
-# # Load your saved evaluation CSVs
-# ppo_df = pd.read_csv("ppo_eval_results.csv")
-# sac_df = pd.read_csv("sac_eval_results.csv")
-# pi_df  = pd.read_csv("pi_eval_results.csv")
-
-# # Group by eval_seed to get mean and std across TS 10-14
-# def summarize_by_seed(df, col):
-#     grouped = df.groupby("eval_seed")[col]
-#     return grouped.mean(), grouped.std().fillna(0)
-
-# seeds = sorted(ppo_df["eval_seed"].unique())
-
-# # IEEE single-column formatting
-# plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7})
-
-# # --- FIGURE 9: Mean Episode Reward Across Evaluation Seeds ---
-# fig, ax = plt.subplots(figsize=(3.5, 2.6))
-
-# for label, df, color in [("PPO", ppo_df, "#ff7f0e"), ("SAC", sac_df, "#1f77b4"), ("PI", pi_df, "#2ca02c")]:
-#     mean_ret, std_ret = summarize_by_seed(df, "return")
-#     ax.plot(seeds, mean_ret.values, marker="o", markersize=3, linewidth=1.2, label=label, color=color)
-#     if label != "PI":  # Shaded +/- 1 SD across training seeds 10-14
-#         ax.fill_between(seeds, mean_ret - std_ret, mean_ret + std_ret, color=color, alpha=0.18)
-
-# ax.set_xlabel("Evaluation Seed")
-# ax.set_ylabel("Mean Episode Return")
-# ax.set_title("Mean Episode Return Across Evaluation Seeds")
-# ax.set_xticks(seeds[::2])  # Show every 2nd seed so labels never overlap
-# ax.tick_params(axis="x", rotation=45)
-# ax.grid(True, linestyle=":", alpha=0.6)
-# ax.legend(loc="lower right", title="Controller")
-
-# plt.savefig("reward_by_eval_seed.pdf", format="pdf", bbox_inches="tight")
-# plt.close()
-
-# # --- FIGURE 10: Trajectory Errors Across Evaluation Seeds ---
-# fig, axes = plt.subplots(3, 1, figsize=(3.5, 4.8), sharex=True)
-# metrics = [
-#     ("speed error", "Speed Error [knots]"),
-#     ("altitude error", "Altitude Error [ft]"),
-#     ("pitch error", "Pitch Error [deg]")
-# ]
-
-# for ax, (col, ylabel) in zip(axes, metrics):
-#     for label, df, color in [("PPO", ppo_df, "#ff7f0e"), ("SAC", sac_df, "#1f77b4"), ("PI", pi_df, "#2ca02c")]:
-#         mean_val, std_val = summarize_by_seed(df, col)
-#         ax.plot(seeds, mean_val.values, marker="o", markersize=2.5, linewidth=1.1, label=label, color=color)
-#         if label != "PI":
-#             ax.fill_between(seeds, mean_val - std_val, mean_val + std_val, color=color, alpha=0.15)
-#     ax.set_ylabel(ylabel)
-#     ax.grid(True, linestyle=":", alpha=0.6)
-
-# axes[0].set_title("Mean Trajectory Errors Across Evaluation Seeds")
-# axes[0].legend(loc="upper right", title="Controller")
-# axes[-1].set_xlabel("Evaluation Seed")
-# axes[-1].set_xticks(seeds[::2])
-# axes[-1].tick_params(axis="x", rotation=45)
-
-# plt.tight_layout()
-# plt.savefig("trajectory_errors_by_eval_seed.pdf", format="pdf", bbox_inches="tight")
-# plt.close()
-
-
+# initialize training and evaluation seeds
 train_seeds = [10, 11, 12, 13, 14]
 eval_seeds = list(range(1000, 1020))
 
+# get per step rewards and df from evaluation scripts
 ppo_df, ppo_step_rewards = evaluate_ppo(train_seeds, eval_seeds)
 sac_df, sac_step_rewards = evaluate_sac(train_seeds, eval_seeds)
-pi_df = pd.read_csv("pi_eval_results.csv")  # Or from your evaluate_pi() function
+pi_df = pd.read_csv("pi_eval_results.csv")
 
-step_rewards = {
-    "PPO": ppo_step_rewards,
-    "SAC": sac_step_rewards
-}
+# gather and allocate rewards for each controller
+step_rewards = {"PPO": ppo_step_rewards, "SAC": sac_step_rewards}
 pi_mean_return = float(pi_df["return"].mean())
 
-def pad_and_cumsum(seed_runs, max_steps=1000):
-    """Pads shorter terminated episodes with 0 reward after termination and computes cumulative sum."""
+# function to pad per step rewards to a fixed length of 1000 (in case of early termination episodes)
+def pad_step_rewards(seed_runs, max_steps=1000):
     padded = []
     for r in seed_runs:
-        arr = np.zeros(max_steps)
-        length = min(len(r), max_steps)
-        arr[:length] = r[:length]
-        padded.append(np.cumsum(arr))
-    return np.array(padded)  # shape: (num_train_seeds, max_steps)
+        arr = np.full(max_steps, np.nan)
+        r_clean = [x for x in r if abs(x) < 400]  
+        length = min(len(r_clean), max_steps)
+        arr[:length] = r_clean[:length]
+        padded.append(arr)
+    return np.array(padded)
 
 eval_seeds = sorted(step_rewards["PPO"].keys())
 steps = np.arange(1, 1001)
-cmap = plt.cm.tab20(np.linspace(0, 1, len(eval_seeds)))
+pi_mean_step = pi_mean_return / 1000.0  # mean per step reward for PI
 
-plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5})
-fig, axes = plt.subplots(2, 1, figsize=(3.5, 4.6), sharex=True, sharey=True)
+# initialize text parameters and figure
+plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.8})
+fig, ax = plt.subplots(figsize=(4, 4))
 
-for ax, ctrl in zip(axes, ["PPO", "SAC"]):
-    for idx, es in enumerate(eval_seeds):
-        cum_runs = pad_and_cumsum(step_rewards[ctrl][es])
-        mean_curve = cum_runs.mean(axis=0)  # Mean across TS 10-14 for this eval seed
-        ax.plot(steps, mean_curve, color=cmap[idx], linewidth=0.9, alpha=0.85, label=f"ES {es}")
+controllers = [("PPO", "#ff7f0e", 1), ("SAC", "#1f77b4", 2)]
 
-    # Horizontal dashed line for overall mean PI episode return
-    ax.axhline(pi_mean_return, color="black", linestyle="--", linewidth=1.3, label=f"Mean PI ({pi_mean_return:.0f})")
-    ax.set_ylabel("Cumulative Reward")
-    ax.set_title(f"{ctrl} Cumulative Reward Over Episode by Evaluation Seed")
-    ax.grid(True, linestyle=":", alpha=0.6)
+for ctrl, color, z in controllers:
+    es_means = np.array([np.nanmean(pad_step_rewards(step_rewards[ctrl][es]), axis=0) for es in eval_seeds])
 
-axes[-1].set_xlabel("Episode Step (10 s / step)")
-axes[0].legend(ncol=3, loc="lower left", frameon=True)
+    overall_mean = np.nanmean(es_means, axis=0) # overall mean across all ES
+    overall_std = np.nanstd(es_means, axis=0) # overall standard deviationa across all SD    
 
+    # plot mean reward per step over all ES for each controller
+    ax.plot(steps, overall_mean, color=color, linewidth=1, zorder=z + 2, label=f"{ctrl} +/- 1 SD")
+    
+    # shade within +/- 1 standard deviation of mean
+    ax.fill_between(
+        steps, overall_mean - overall_std, overall_mean + overall_std,
+        color=color, alpha=0.18, zorder=z)
+
+# plot PI mean step reward for comparison
+ax.axhline(pi_mean_step, color="#2ca02c", linewidth=1, zorder=5,
+    label=f"PI Mean Step Reward ({pi_mean_step:.2f})")
+
+# format plot
+ax.set_xlabel("Step")
+ax.set_ylabel("Per Step Reward")
+ax.set_title("Mean Per Step Reward Across ES")
+ax.grid(True, linestyle=":", alpha=0.6)
+ax.legend(loc="lower right", frameon=True)
 plt.tight_layout()
-plt.savefig("cumulative_reward_by_seed_subplots.pdf", format="pdf", bbox_inches="tight")
-plt.show()
+
+# save figure
+plt.savefig("step_reward_comparison.pdf", format="pdf", bbox_inches="tight")
+plt.close()

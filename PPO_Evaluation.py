@@ -218,7 +218,7 @@ def inspect_seed(train_seed: int = 10, eval_seed: int = 1015, max_steps: int = 1
 # PPO EVALUATION FUNCTION ---------------------------------------------------------------------
 def evaluate_ppo(train_seeds, eval_seeds):
     records = []
-    step_rewards = {es: [] for es in eval_seeds} # initialize dictionary to store step rewards for each evaluation seed
+    step_rewards = {int(es) : [] for es in eval_seeds} # initialize dictionary to store step rewards for each evaluation seed
 
     for train_seed in train_seeds:
         # build evaluation env and load frozen normalization stats for each trained seed
@@ -230,11 +230,10 @@ def evaluate_ppo(train_seeds, eval_seeds):
         model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env) # load the trained model
 
         for es in eval_seeds:
-            eval_env.seed(es)
+            eval_env.seed(int(es))
             obs = eval_env.reset()
 
             # initialize reward, termination condition, and tracking lists
-            total_reward = 0.0
             ep_rewards = []
             fuel_burned = []
             speed_errs = []
@@ -248,7 +247,6 @@ def evaluate_ppo(train_seeds, eval_seeds):
 
                 step_r = float(reward[0]) # get reward for this step
                 ep_rewards.append(step_r) # append reward to episode rewards
-                total_reward += step_r # append reward
                 done = bool(dones[0]) # redefine termination condition
 
                 s = eval_env.envs[0].unwrapped.state # get states
@@ -263,14 +261,14 @@ def evaluate_ppo(train_seeds, eval_seeds):
                 pitch_errs.append(pitch_err)
                 fuel_burned.append(fuel_step)
 
-            step_rewards[es].append(ep_rewards) # append episode rewards to step_rewards dictionary
+            step_rewards[int(es)].append(ep_rewards) # append episode rewards to step_rewards dictionary
 
             # append training and evaluation information
             records.append({
                 "controller": "PPO",
                 "train_seed": train_seed,
-                "eval_seed": es,
-                "return": total_reward,
+                "eval_seed": int(es),
+                "return": sum(ep_rewards),
                 "altitude error": float(np.mean(alt_errs)),
                 "speed error": float(np.mean(speed_errs)),
                 "pitch error": float(np.mean(pitch_errs)),
@@ -307,9 +305,9 @@ def evaluate_ppo(train_seeds, eval_seeds):
 
 if __name__ == "__main__":
     evaluate_ppo(train_seeds, eval_seeds)
-    plot_metrics(train_seeds)
-    #inspect_seed()
+    # plot_metrics(train_seeds)
+    # #inspect_seed()
 
-    for sd in train_seeds:
-        plot_trajectories(seed=sd, eval_seeds=eval_seeds)
-        plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+    # for sd in train_seeds:
+    #     plot_trajectories(seed=sd, eval_seeds=eval_seeds)
+    #     plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
