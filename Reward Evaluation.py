@@ -1,10 +1,12 @@
+# SCRIPT INIITIALIZATION ---------------------------------------------------------------------------------------------
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from PPO_Evaluation import evaluate_ppo
 from SAC_Evaluation import evaluate_sac
 
-# initialize training and evaluation seeds
+# INITIALIZATION -------------------------------------------------------------------------------------------------------
+# define training and evaluation seeds
 train_seeds = [10, 11, 12, 13, 14]
 eval_seeds = list(range(1000, 1020))
 
@@ -32,11 +34,12 @@ eval_seeds = sorted(step_rewards["PPO"].keys())
 steps = np.arange(1, 1001)
 pi_mean_step = pi_mean_return / 1000.0  # mean per step reward for PI
 
+# PLOTTING MEAN PER STEP REWARD --------------------------------------------------------------------------------
 # initialize text parameters and figure
 plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.8})
 fig, ax = plt.subplots(figsize=(4, 4))
 
-controllers = [("PPO", "#ff7f0e", 1), ("SAC", "#1f77b4", 2)]
+controllers = [("PPO", "#ff7f0e", 1), ("SAC", "#1f77b4", 2)] # controllers with colors and z-order for plotting
 
 for ctrl, color, z in controllers:
     es_means = np.array([np.nanmean(pad_step_rewards(step_rewards[ctrl][es]), axis=0) for es in eval_seeds])

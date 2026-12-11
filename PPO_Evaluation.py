@@ -177,44 +177,6 @@ def plot_fuel(train_seed, eval_seeds):
     plt.savefig(f"ppo_all_fuel_consumed{train_seed}.pdf")
     plt.close()
 
-# per seed evaluation for debugging purposes
-def inspect_seed(train_seed: int = 10, eval_seed: int = 1015, max_steps: int = 1000):
-    eval_env = DummyVecEnv([make_env])
-    eval_env = VecNormalize.load(f"ppo_vecnormalize.pkl_{train_seed}", eval_env) # load the normalized statistics
-    eval_env.training = False
-    eval_env.norm_reward = False
-
-    model = PPO.load(f"ppo_flight_model_{train_seed}", env=eval_env) # load the trained model
-    unwrapped_env = eval_env.envs[0].unwrapped # get unwrapped environment
-
-    eval_env.seed(eval_seed)
-    obs = eval_env.reset()
-
-    for step in range(max_steps):
-        action, _ = model.predict(obs, deterministic=True)
-        obs, reward, done, info = eval_env.step(action)
-
-        s = unwrapped_env.state # get states
-        act = np.asarray(action).squeeze() # get actions
-
-        # print step, action, reward, and resulting states
-        print(
-            f"step={step:4d} | "
-            f"act=[{act[0]:+.3f}, {act[1]:+.3f}, {act[2]:+.3f}] | "
-            f"spd={s[2]:6.1f}/{s[3]:5.1f} | "
-            f"alt={s[4]:7.1f}/{s[5]:7.1f} | "
-            f"pitch={s[9]:+5.2f} | "
-            f"thrust={s[8]:7.0f} | "
-            f"rew={float(reward[0]):+6.2f}"
-        )
-
-        # end episode when finished
-        if done[0]:
-            print(f"Episode ended at step {step}")
-            break
-
-        eval_env.close() # close evaluation environment
-
 # PPO EVALUATION FUNCTION ---------------------------------------------------------------------
 def evaluate_ppo(train_seeds, eval_seeds):
     records = []
@@ -305,9 +267,8 @@ def evaluate_ppo(train_seeds, eval_seeds):
 
 if __name__ == "__main__":
     evaluate_ppo(train_seeds, eval_seeds)
-    # plot_metrics(train_seeds)
-    # #inspect_seed()
+    plot_metrics(train_seeds)
 
-    # for sd in train_seeds:
-    #     plot_trajectories(seed=sd, eval_seeds=eval_seeds)
-    #     plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+    for sd in train_seeds:
+        plot_trajectories(seed=sd, eval_seeds=eval_seeds)
+        plot_fuel(train_seed=sd, eval_seeds=eval_seeds)

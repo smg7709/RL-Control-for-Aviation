@@ -266,8 +266,8 @@ def evaluate_sac(train_seeds, eval_seeds):
 
 if __name__ == "__main__":
     evaluate_sac(train_seeds, eval_seeds)
-    # plot_metrics(train_seeds)
+    plot_metrics(train_seeds)
 
-    # for sd in train_seeds:
-    #    plot_trajectories(seed=sd, eval_seeds=eval_seeds)
-    #    plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
+    for sd in train_seeds:
+       plot_trajectories(seed=sd, eval_seeds=eval_seeds)
+       plot_fuel(train_seed=sd, eval_seeds=eval_seeds)
