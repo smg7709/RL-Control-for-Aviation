@@ -6,6 +6,9 @@ Prerequisites ------------------------------------------------------------------
 - OpenAI Gymnasium
 - General python databases (Numpy, matplotlib, pandas,)
 
+Instructions ------------------------------------------------------------------------------------------------------------------------------
+Training of both RL agents can be done by running PPO Training.py and SAC Training.py, which creates the VecNormalize packages, zip files, and progress logs. To evaluate the agents and produce the relevant graphs, data frames, and csv files, run the SAC_Evaluation.py and PPO_Evaluation.py scripts. Since there is no training of the PI controller, running PI Evaluation.py will run the controller and produce the relevant graphs, data frames, and csvs. All Model Evaluation.py and Reward Evaluation.py take the data frames from the evaluation scripts and create various comparison graphs, which are outlined in the scripts.
+
 Version History ---------------------------------------------------------------------------------------------------------------------------
 
 V1:
@@ -41,3 +44,4 @@ Tweaked reward weights to encourage agent to stick closer to targets
 Changed ent_coef to auto and learning starts to 10000 for SAC model
 Reduced number of steps between target updates, decreased deltas
 PPO timesteps increased to 500k
+Added per step reward evaluation graphs of PPO vs SAC vs PI
